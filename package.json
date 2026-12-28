@@ -1,0 +1,11 @@
+{
+  "name": "asnumeric-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs && node preview.mjs",
+    "preview": "node preview.mjs"
+  },
+  "engines": { "node": ">=22" }
+}
