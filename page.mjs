@@ -70,7 +70,12 @@ export function page(t, site, lang, seo) {
       </div>
       <figure>
         <div role="img" aria-label="${hero.alt}">${terrain(hero.labels)}</div>
-        <figcaption>${hero.sample}</figcaption>
+        <figcaption>
+          <button class="motion-toggle" type="button" hidden aria-label="${hero.pause}" data-pause="${hero.pause}" data-play="${hero.play}">
+            ${icon('pause')}${icon('play')}
+          </button>
+          ${hero.sample}
+        </figcaption>
       </figure>
     </section>
     <section class="muted">

@@ -11,6 +11,8 @@ export default {
     primary: '서비스 알아보기',
     secondary: '기술 및 연구 소개',
     labels: ['오션뷰', '커피', '주차'],
+    pause: '지형도 애니메이션 일시정지',
+    play: '지형도 애니메이션 재생',
     alt: '오션뷰, 커피, 주차 등 방문 목적에 따라 달라지는 AI 가시성을 표현한 지형도',
     sample: 'Illustrative data / 예시 데이터'
   },

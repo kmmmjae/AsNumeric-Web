@@ -31,15 +31,19 @@ export function terrain(labels) {
   const markers = peaks.map(({u,v}, i) => {
     const [x,y] = point(u,v).map(Math.round)
     const offset = [70, 48, 79][i]
+    const motion = `--delay:${i * 2.8}s;--rise:${(y - 300) * .05}px;--fall:${(300 - y) * .04}px`
     return `<g transform="translate(${x} ${y})">
-      <path d="M0 0V-${offset}" stroke="#214fea" stroke-dasharray="3 4" stroke-width="1.5"/>
-      <circle r="22" fill="#2557ff" opacity=".12"/>
-      <circle r="14" fill="#fff" stroke="#214fea" stroke-width="1.2"/>
-      <circle r="8" fill="#214fea"/>
-      <g transform="translate(0 -${offset})">
-        <rect width="114" height="46" x="-57" y="-46" rx="7" fill="white" stroke="#cbd6f4" filter="url(#shadow)"/>
-        <circle cx="-35" cy="-23" r="4.5" fill="#214fea"/>
-        <text x="9" y="-23" dominant-baseline="central" text-anchor="middle" font-size="19" font-weight="600" fill="#192340">${labels[i]}</text>
+      <g class="marker" style="${motion}">
+        <path class="guide" d="M0 0V-${offset}" stroke="#214fea" stroke-dasharray="3 4" stroke-width="1.5"/>
+        <circle class="pulse" r="14" fill="none" stroke="#214fea" stroke-width="1.5" opacity="0"/>
+        <circle r="22" fill="#2557ff" opacity=".12"/>
+        <circle r="14" fill="#fff" stroke="#214fea" stroke-width="1.2"/>
+        <circle r="8" fill="#214fea"/>
+        <g class="marker-label" transform="translate(0 -${offset})">
+          <rect width="114" height="46" x="-57" y="-46" rx="7" fill="white" stroke="#cbd6f4" filter="url(#shadow)"/>
+          <circle cx="-35" cy="-23" r="4.5" fill="#214fea"/>
+          <text x="9" y="-23" dominant-baseline="central" text-anchor="middle" font-size="19" font-weight="600" fill="#192340">${labels[i]}</text>
+        </g>
       </g>
     </g>`
   })
@@ -62,7 +66,7 @@ export function terrain(labels) {
     </defs>
     <g mask="url(#edge)">
       <rect width="720" height="480" fill="url(#grid)" opacity=".55"/>
-      <g stroke="url(#ink)" fill="none" stroke-width=".94" stroke-linejoin="round">${lines}</g>
+      <g class="surface" stroke="url(#ink)" fill="none" stroke-width=".94" stroke-linejoin="round">${lines}</g>
     </g>
     ${markers.join('')}
   </svg>`

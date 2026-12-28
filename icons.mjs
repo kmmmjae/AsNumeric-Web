@@ -1,4 +1,6 @@
 const paths = {
+  pause: 'M8 5v14m8-14v14',
+  play: 'M7 5v14l12-7z',
   right: 'M4 12h16m-7-7 7 7-7 7',
   up: 'M12 20V4m-7 7 7-7 7 7',
   external: 'M5 19 19 5M6 5h13v13',

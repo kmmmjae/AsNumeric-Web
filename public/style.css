@@ -64,7 +64,12 @@ p { color: var(--body); font-size: 18px; line-height: 1.76; letter-spacing: -.02
 .main:hover { color: white; background: #153fce }
 figure { grid-column: span 6; position: relative }
 .terrain { width: 116%; display: block; margin: -9% -8% -5% }
-figcaption { text-align: right; color: #626b7b; font-size: 12px; letter-spacing: -.01em; position: absolute; bottom: -7%; right: 0 }
+figcaption { display: flex; justify-content: flex-end; align-items: center; color: #626b7b; font-size: 12px; letter-spacing: -.01em; position: absolute; bottom: -7%; right: 0 }
+.motion-toggle { display: none; width: 44px; height: 44px; align-items: center; justify-content: center; margin-block: -15px }
+.motion-toggle .icon { width: 16px; height: 16px; stroke-width: 2.4 }
+.motion-toggle:hover { color: var(--blue) }
+.motion-toggle:focus-visible { outline-offset: -5px }
+figure:not(.paused) .motion-toggle .icon:last-child, .paused .motion-toggle .icon:first-child { display: none }
 .muted { background: var(--paper); border-block: 1px solid #eceef3 }
 main > section:not(.hero) { padding-block: var(--space) }
 .split { align-items: start }
@@ -122,6 +127,58 @@ article p, .timeline p, .monitor p { font-size: 17px; margin-top: 16px }
 @media (prefers-reduced-motion: no-preference) {
   :root { scroll-behavior: smooth }
   a, button { transition: color .15s, background-color .15s, border-color .15s }
+  .intro > * { animation: reveal .65s cubic-bezier(.2,.8,.2,1) both }
+  .intro h1 { animation-delay: .06s }
+  .intro p { animation-delay: .13s }
+  .intro .actions { animation-delay: .2s }
+  .button .icon { transition: translate .2s ease }
+  .button:hover .icon { translate: 3px }
+  .motion-toggle { display: flex }
+  .terrain { translate: var(--x, 0px) var(--y, 0px); transition: translate .5s ease-out }
+  .surface, .marker, .pulse, .guide, .marker-label > * {
+    animation-duration: 8.4s;
+    animation-iteration-count: infinite;
+  }
+  .surface { transform-origin: 0 300px; animation-name: swell }
+  .marker { animation-name: follow }
+  .pulse, .guide, .marker-label > * { animation-delay: var(--delay) }
+  .pulse { animation-name: pulse }
+  .guide { animation-name: trace }
+  .marker-label rect { animation-name: highlight }
+  .marker-label text { --label-ink: #192340 }
+  .marker-label circle { --label-ink: var(--blue) }
+  .marker-label text, .marker-label circle { animation-name: reverse-ink }
+  .paused .terrain, .offscreen .terrain { translate: none; transition: none }
+  .paused .terrain *, .offscreen .terrain * { animation-play-state: paused }
+}
+@keyframes reveal {
+  from { opacity: 0; translate: 0 12px }
+}
+@keyframes swell {
+  0%, 100% { transform: scaleY(1) }
+  25% { transform: scaleY(1.05) }
+  75% { transform: scaleY(.96) }
+}
+@keyframes follow {
+  0%, 100% { transform: translateY(0) }
+  25% { transform: translateY(var(--rise)) }
+  75% { transform: translateY(var(--fall)) }
+}
+@keyframes pulse {
+  0% { opacity: .65; transform: scale(1) }
+  24%, 100% { opacity: 0; transform: scale(2.7) }
+}
+@keyframes trace {
+  0% { stroke-dashoffset: 0 }
+  25%, 100% { stroke-dashoffset: 35 }
+}
+@keyframes highlight {
+  0%, 29%, 100% { fill: white; stroke: #cbd6f4 }
+  5%, 23% { fill: var(--blue); stroke: var(--blue) }
+}
+@keyframes reverse-ink {
+  0%, 29%, 100% { fill: var(--label-ink) }
+  5%, 23% { fill: white }
 }
 @media (max-width: 1100px) {
   .wrap { width: 90% }

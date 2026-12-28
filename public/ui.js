@@ -42,3 +42,33 @@ for (const group of document.querySelectorAll('.examples')) {
     })
   }))
 }
+
+const figure = document.querySelector('.hero figure')
+const motion = figure.querySelector('.motion-toggle')
+const pointer = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)')
+motion.hidden = false
+motion.addEventListener('click', () => {
+  const paused = figure.classList.toggle('paused')
+  motion.setAttribute('aria-label', paused ? motion.dataset.play : motion.dataset.pause)
+  resetPosition()
+})
+
+new IntersectionObserver(([entry]) => {
+  figure.classList.toggle('offscreen', !entry.isIntersecting)
+}).observe(figure)
+
+const hero = document.querySelector('.hero')
+hero.addEventListener('pointermove', event => {
+  if (!pointer.matches || event.pointerType !== 'mouse' || figure.classList.contains('paused')) return
+  const bounds = hero.getBoundingClientRect()
+  const x = (event.clientX - bounds.left) / bounds.width - .5
+  const y = (event.clientY - bounds.top) / bounds.height - .5
+  figure.style.setProperty('--x', x * 24 + 'px')
+  figure.style.setProperty('--y', y * 16 + 'px')
+})
+function resetPosition() {
+  figure.style.removeProperty('--x')
+  figure.style.removeProperty('--y')
+}
+hero.addEventListener('pointerleave', resetPosition)
+pointer.addEventListener('change', resetPosition)
