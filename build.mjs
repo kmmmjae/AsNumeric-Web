@@ -1,4 +1,5 @@
-import { mkdir, rm, cp, writeFile } from 'node:fs/promises'
+import { mkdir, rm, cp, writeFile, readFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
 import { site } from './site.config.mjs'
 import { page } from './page.mjs'
 
@@ -14,6 +15,13 @@ const alternates = routes.length > 1 ? routes.map(({lang,path}) =>
   `<link rel="alternate" hreflang="${lang}" href="${origin + path}">`).join('\n  ') : ''
 await rm('dist', { recursive: true, force: true })
 await cp('public', 'dist', { recursive: true })
+const revision = createHash('sha256')
+for (const asset of ['style.css', 'ui.js', 'numeric.woff2', 'share.png']) {
+  revision.update(await readFile('public/' + asset))
+}
+const version = revision.digest('hex').slice(0, 10)
+const css = await readFile('public/style.css', 'utf8')
+await writeFile('dist/style.css', css.replace('/numeric.woff2', '/numeric.woff2?v=' + version))
 for (const {lang,path} of routes) {
   const { default: content } = await import('./content/' + lang + '.mjs')
   const seo = origin ? `<link rel="canonical" href="${origin + path}">
@@ -24,7 +32,7 @@ for (const {lang,path} of routes) {
   ${alternates}` : ''
   const target = 'dist' + path
   await mkdir(target, { recursive: true })
-  await writeFile(target + 'index.html', page(content, site, lang, seo))
+  await writeFile(target + 'index.html', page(content, site, lang, seo, version))
 }
 const xml = origin ? routes.map(({path}) => `  <url><loc>${origin + path}</loc></url>`).join('\n') : ''
 await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>

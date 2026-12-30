@@ -1,32 +1,59 @@
 import { icon } from './icons.mjs'
-import { terrain } from './terrain.mjs'
 
-const lines = heading => heading.join('<br>')
 const brand = '<a class="brand" href="#top"><img src="/mark.svg" width="35" height="27" alt="">AsNumeric</a>'
-const label = text => `<span class="eyebrow">${text}</span>`
+const sections = ['product', 'example', 'research', 'about']
 
-function modulePanel(item, index, caption) {
-  return `<article class="module">
-    ${label('Module ' + (index ? 'B' : 'A'))}
-    <h3>${item.heading}</h3>
-    <p>${item.body}</p>
-    <p class="scope">${item.scope}</p>
-    <div class="examples">
-      <div class="controls" hidden>
-        ${item.examples.map(([name], i) => `<button type="button" aria-pressed="${i===0}">${name}</button>`).join('')}
-      </div>
-      <div aria-live="polite">
-        ${item.examples.map(([,meta,prompt], i) => `<div class="example" ${i ? 'hidden' : ''}>
-          <span>${caption} · ${meta}</span>
-          <p lang="${index ? ['ko','en','zh-Hans'][i] : 'ko'}">“${prompt}”</p>
-        </div>`).join('')}
-      </div>
+function illustration(hero) {
+  return `<figure class="visual">
+    <div class="scene">
+      <div class="orbit"></div>
+      <img class="headphones" src="/headphones.webp" width="960" height="960" fetchpriority="high" alt="${hero.alt}">
+      ${hero.choices.map((choice, index) => `<div class="callout ${index ? 'agent' : 'human'}">
+        ${icon(index ? 'ai' : 'person')}
+        <span>${choice}<b>${hero.criteria[index]}</b></span>
+      </div>`).join('')}
     </div>
-  </article>`
+    <figcaption>${hero.caption}</figcaption>
+  </figure>`
 }
 
-export function page(t, site, lang, seo) {
-  const {hero, problem, technology, solutions, research, about, footer} = t
+function experiment(demo, choices) {
+  return `<section id="example" class="wrap">
+    <div class="example-head">
+      <div><span class="label">Experiment</span><h2>${demo.heading}</h2></div>
+      <p>${demo.intro}</p>
+    </div>
+    <div class="experiment">
+      <div class="inputs">
+        <p>${demo.instruction}</p>
+        <table>
+          <thead><tr>${demo.specs.map(name => `<th scope="col">${name}</th>`).join('')}</tr></thead>
+          <tbody>${demo.products.map(([product, ...specs]) => `<tr><th scope="row">${product}</th>${specs.map(spec => `<td>${spec}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table>
+        <div class="controls" role="group" aria-label="${demo.controls}" hidden>
+          ${demo.variants.map((item, i) => `<button type="button" aria-controls="result-${i}" aria-pressed="${i === 0}">${item.name}</button>`).join('')}
+        </div>
+      </div>
+      <div class="outputs">
+        <span class="sample">${demo.caption}</span>
+        <div aria-live="polite" aria-atomic="true">
+          ${demo.variants.map((item, i) => `<article id="result-${i}" ${i ? 'hidden' : ''}>
+            <h3>${item.headline} <small>${item.detail}</small></h3>
+            ${[item.choice,item.recommendation].map(([name,reason], j) => `<div class="choice">
+              <h4>${icon(j ? 'ai' : 'person')}${choices[j]} <b>${name}</b></h4>
+              <p>${reason}</p>
+            </div>`).join('')}
+            <div class="takeaway"><strong>${demo.next}</strong><p>${item.takeaway}</p></div>
+          </article>`).join('')}
+        </div>
+      </div>
+    </div>
+    <p class="note">${demo.note}</p>
+  </section>`
+}
+
+export function page(t, site, lang, seo, version) {
+  const {hero, product, demo, research, about, footer} = t
   return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -41,9 +68,9 @@ export function page(t, site, lang, seo) {
   <meta name="twitter:card" content="summary_large_image">
   ${seo}
   <link rel="icon" type="image/svg+xml" href="/mark.svg">
-  <link rel="preload" href="/numeric.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css">
-  <script src="/ui.js" defer></script>
+  <link rel="preload" href="/numeric.woff2?v=${version}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css?v=${version}">
+  <script src="/ui.js?v=${version}" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#content">${t.skip}</a>
@@ -52,100 +79,70 @@ export function page(t, site, lang, seo) {
       ${brand}
       <button class="toggle" hidden aria-label="${t.menu}" aria-expanded="false" aria-controls="navigation">${icon('menu')}${icon('close')}</button>
       <nav id="navigation" aria-label="${t.menu}">
-        ${t.nav.map(name => `<a href="#${name.toLowerCase()}">${name}</a>`).join('')}
+        ${t.nav.map((name,i) => `<a href="#${sections[i]}">${name}</a>`).join('')}
       </nav>
-      <a class="contact-link" href="#contact">${t.contact} ${icon('external')}</a>
+      <a class="contact-link" href="#contact">${t.contact}${icon('external')}</a>
     </div>
   </header>
   <main id="content">
     <section class="wrap grid hero" aria-labelledby="headline">
       <div class="intro">
-        ${label('AI Visibility &amp; GEO')}
-        <h1 id="headline">${lines(hero.heading)}</h1>
+        <span class="label">${hero.label}</span>
+        <h1 id="headline">${hero.heading.join('<br>')}</h1>
         <p>${hero.body}</p>
         <div class="actions">
-          <a class="button main" href="#solutions">${hero.primary}${icon('right')}</a>
-          <a class="button" href="#technology">${hero.secondary}${icon('right')}</a>
+          <a class="button primary" href="#example">${hero.action}${icon('right')}</a>
+          <a class="button" href="#contact">${t.contact}${icon('external')}</a>
         </div>
       </div>
-      <figure>
-        <div role="img" aria-label="${hero.alt}">${terrain(hero.labels)}</div>
-        <figcaption>
-          <button class="motion-toggle" type="button" hidden aria-label="${hero.pause}" data-pause="${hero.pause}" data-play="${hero.play}">
-            ${icon('pause')}${icon('play')}
-          </button>
-          ${hero.sample}
-        </figcaption>
-      </figure>
+      ${illustration(hero)}
     </section>
-    <section class="muted">
-      <div class="wrap grid split">
-        <div>${label('Problem')}<h2>${lines(problem.heading)}</h2></div>
-        <div>
-          <p>${problem.body}</p>
-          <blockquote>
-            <span>${problem.caption}</span>“${problem.prompt}”
-            <span>${problem.response} · ${hero.sample}</span>“${problem.answer}”
-          </blockquote>
-        </div>
-      </div>
-    </section>
-    <section id="technology" class="wrap">
-      ${label('Technology')}
-      <h2>${technology.heading}</h2>
-      <p class="lead">${technology.body}</p>
-      <ol class="flow">
-        ${technology.flow.map((step,i) => `<li>${icon(['question','response','sources','analyze','improve'][i])}${step}</li>`).join('')}
-      </ol>
-      <div class="grid pair">${technology.modules.map((item,i) => modulePanel(item,i,technology.caption)).join('')}</div>
-      <p class="note">${technology.note}</p>
-    </section>
-    <section id="solutions" class="muted">
+    <section id="product" class="tint">
       <div class="wrap">
-        ${label('Solutions')}
-        <h2>${solutions.heading}</h2>
-        <div class="grid pair offers">
-          ${solutions.offers.map(offer => `<article>
-            <h3>${offer.name}</h3>
-            <p>${offer.body}</p>
-            <ul>${offer.features.map(feature => `<li>${icon('check')}${feature}</li>`).join('')}</ul>
-          </article>`).join('')}
-        </div>
-        <div class="monitor">
-          <h3>Monitor <small>In development</small></h3>
-          <p>${solutions.monitor}</p>
-        </div>
-        <p class="note">${solutions.note}</p>
+        <span class="label">How it works</span>
+        <h2>${product.heading}</h2>
+        <p class="lead">${product.intro}</p>
+        <ol class="steps grid">
+          ${product.steps.map(([title,body], i) => `<li>
+            <div class="step-icon">${icon(['compare','paths','target'][i])}</div>
+            <h3>${title}</h3>
+            <p>${body}</p>
+          </li>`).join('')}
+        </ol>
       </div>
     </section>
-    <section id="research" class="wrap grid split">
-      <div>
-        ${label('Research')}
-        <h2>${lines(research.heading)}</h2>
-        <p class="lead">${research.body}</p>
-      </div>
-      <ol class="timeline">
-        ${research.stages.map(([date,name,description]) => `<li>
-          <span>${date}</span><h3>${name}</h3><p>${description}</p>
-        </li>`).join('')}
-      </ol>
-    </section>
-    <section id="about" class="muted">
+    ${experiment(demo, hero.choices)}
+    <section id="research" class="tint">
       <div class="wrap grid split">
-        <div>${label('About')}<h2>${lines(about.heading)}</h2></div>
-        <p>${about.body}</p>
+        <div>
+          <span class="label">Research</span>
+          <h2>${research.heading}</h2>
+          <p class="lead">${research.intro}</p>
+        </div>
+        <ol class="timeline">
+          ${research.stages.map(([date, title, description]) => `<li>
+            <span>${date}</span><h3>${title}</h3><p>${description}</p>
+          </li>`).join('')}
+        </ol>
       </div>
+    </section>
+    <section id="about" class="wrap grid split">
+      <div><span class="label">About</span><h2>${about.heading}</h2></div>
+      <div><p>${about.body}</p><strong>${about.founder}</strong></div>
     </section>
   </main>
-  <footer id="contact" class="wrap">
-    <div class="contact">
-      <h2>${footer.heading}</h2>
-      <a href="mailto:${site.contact}">${site.contact}${icon('external')}</a>
-    </div>
-    <div class="bottom">
-      ${brand}
-      <small>© ${new Date().getFullYear()} AsNumeric</small>
-      <a href="#top">${footer.top}${icon('up')}</a>
+  <footer id="contact">
+    <div class="wrap">
+      <div class="contact">
+        <h2>${footer.heading}</h2>
+        <p>${footer.body}</p>
+        <a href="mailto:${site.contact}?subject=${encodeURIComponent('AsNumeric ' + t.contact)}">${site.contact}${icon('external')}</a>
+      </div>
+      <div class="bottom">
+        ${brand}
+        <small>© ${new Date().getFullYear()} AsNumeric</small>
+        <a href="#top">${footer.top}${icon('up')}</a>
+      </div>
     </div>
   </footer>
 </body>
